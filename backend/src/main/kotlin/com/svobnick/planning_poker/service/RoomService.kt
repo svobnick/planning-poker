@@ -4,6 +4,7 @@ import com.svobnick.planning_poker.storage.RoomStorage
 import com.svobnick.planning_poker.model.request.CreateRoomRequest
 import com.svobnick.planning_poker.model.request.JoinRoomRequest
 import com.svobnick.planning_poker.model.Room
+import com.svobnick.planning_poker.model.Task
 import com.svobnick.planning_poker.model.Vote
 import com.svobnick.planning_poker.model.response.JoinRoomResponse
 import org.springframework.beans.factory.annotation.Autowired
@@ -26,6 +27,11 @@ class RoomService {
         room.task = task
         roomStorage.save(room)
         return JoinRoomResponse(room.roomId!!, userId, task)
+    }
+
+    fun getCurrentTask(roomId: String): Task? {
+        val room = roomStorage.findById(roomId).orElse(null) ?: return null
+        return taskService.getTask(room.task!!.taskId!!)
     }
 
     fun joinToRoom(request: JoinRoomRequest): JoinRoomResponse {

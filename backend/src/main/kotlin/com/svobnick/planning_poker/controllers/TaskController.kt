@@ -1,5 +1,6 @@
 package com.svobnick.planning_poker.controllers
 
+import com.svobnick.planning_poker.model.Task
 import com.svobnick.planning_poker.model.request.ChangeTaskNameRequest
 import com.svobnick.planning_poker.model.request.VoteRequest
 import com.svobnick.planning_poker.service.TaskService
@@ -35,17 +36,22 @@ class TaskController {
         val task = taskService.vote(request)
         messaging.convertAndSend("/task/players/${roomId}", task.name2votes as Any)
         if (taskService.isVoteOver(task.name2votes.values)) {
-            messaging.convertAndSend("/task/result/${roomId}", taskService.computeResult(task.name2votes, task.startAt))
+            publishResult(roomId, task)
         }
         return ResponseEntity.ok().build()
     }
 
     @PostMapping("/finish/{roomId}")
     fun finishVote(@PathVariable roomId: String, @RequestBody taskId: String): ResponseEntity<Any> {
-        val task = taskService.getTask(taskId)
-        val result = taskService.computeResult(task.name2votes, task.startAt)
-        messaging.convertAndSend("/task/result/${roomId}", result)
+        publishResult(roomId, taskService.getTask(taskId))
         return ResponseEntity.ok().build()
+    }
+
+    private fun publishResult(roomId: String, task: Task) {
+        val result = taskService.computeResult(task.name2votes, task.startAt)
+        task.result = result
+        taskService.save(task)
+        messaging.convertAndSend("/task/result/${roomId}", result)
     }
 
     @PostMapping("/start/{roomId}")
