@@ -1,38 +1,23 @@
 package com.svobnick.planning_poker.utils
 
 import com.svobnick.planning_poker.model.Vote
+import kotlin.math.ceil
 
 object ResultCalculator {
-    private val vote2index = mapOf(
-        0.5f to 0,
-        1f to 1, 2f to 2, 3f to 3,
-        5f to 4, 8f to 5, 13f to 6,
-        21f to 7, 34f to 8, 55f to 9
-    )
+    private val cards = listOf(0.5f, 1f, 2f, 3f, 5f, 8f, 13f, 21f, 34f, 55f)
 
-    internal fun computeResult(votes: MutableMap<String, Vote>): Pair<Int, Float> {
-        var votesSum = 0f
-        var votesAmount = 0
-        var average = 0f
-        for (value in votes.values) {
-            if (value.vote != null) {
-                val indexedValue = vote2index[value.vote]
-                votesSum += indexedValue!!
-                votesAmount += 1
-            }
+    /**
+     * Averages votes by their card position (not by raw value, so one 55 doesn't
+     * outweigh everything) and rounds up to the nearest card.
+     */
+    internal fun computeResult(votes: Map<String, Vote>): Pair<Int, Float> {
+        val indexes = votes.values.mapNotNull { it.vote }.map { vote ->
+            cards.indexOf(vote).also { require(it >= 0) { "Unknown card: $vote" } }
         }
-        if (votesAmount > 0) {
-            average = votesSum.div(votesAmount)
-            val cards = vote2index.keys.toList()
-            for ((index, card) in cards.withIndex()) {
-                if (average == card) {
-                    break
-                } else if (average < card) {
-                    average = cards[index] // round to next closest bigger vote
-                    break
-                }
-            }
+        if (indexes.isEmpty()) {
+            return Pair(0, 0f)
         }
-        return Pair(votesAmount, average)
+        val averageIndex = ceil(indexes.average()).toInt()
+        return Pair(indexes.size, cards[averageIndex])
     }
 }

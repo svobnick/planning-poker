@@ -9,7 +9,7 @@ abstract class CommonStorage<T : HasId> {
     private val storage: ConcurrentMap<String, T> = ConcurrentHashMap<String,T>()
 
     fun findById(id: String): Optional<T> {
-        return Optional.of(storage.getOrDefault(id, null))
+        return Optional.ofNullable(storage[id])
     }
 
     fun save(obj: T): T {

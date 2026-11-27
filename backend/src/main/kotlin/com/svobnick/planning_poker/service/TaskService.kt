@@ -79,7 +79,7 @@ class TaskService {
     fun startNewTaskRequest(roomId: String, oldTaskId: String): Task {
         val oldTask = taskStorage.findById(oldTaskId)
             .orElseThrow { throw IllegalArgumentException("There's no task with taskId: $oldTaskId") }
-        val newTask = copyUsersToNewTask(roomId, oldTask)
+        val newTask = taskStorage.save(copyUsersToNewTask(roomId, oldTask))
 
         val room = roomStorage.findById(roomId).orElseThrow {
             throw IllegalArgumentException("Room $roomId not exist!")

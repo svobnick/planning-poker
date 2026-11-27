@@ -143,26 +143,18 @@ class TaskServiceTest {
         `when`(taskStorage.findById(oldTaskId)).thenReturn(Optional.of(oldTask))
         `when`(roomStorage.findById(roomId)).thenReturn(Optional.of(room))
         `when`(roomStorage.save(org.mockito.kotlin.any())).thenReturn(room)
-        // Note: taskStorage.save is not called for the new task in the service method directly? 
-        // Checking service code: copyUsersToNewTask creates a new Task but doesn't save it?
-        // Ah, RoomService.createNewTask saves it. But TaskService.startNewTaskRequest just returns it?
-        // Let's check the code again. 
-        // TaskService.startNewTaskRequest:
-        // val newTask = copyUsersToNewTask(roomId, oldTask)
-        // room.task = newTask
-        // roomStorage.save(room)
-        // return newTask
-        // It seems the new task is NOT saved to taskStorage in startNewTaskRequest! 
-        // It is only saved inside the Room object. But Room object holds a reference.
-        // If RoomStorage saves the Room, does it cascade save the Task?
-        // In-memory storage: yes, it just holds the object.
-        
+        `when`(taskStorage.save(org.mockito.kotlin.any())).thenAnswer {
+            (it.arguments[0] as Task).also { task -> task.taskId = "task2" }
+        }
+
         val result = taskService.startNewTaskRequest(roomId, oldTaskId)
 
         assertNotNull(result)
         assertEquals(roomId, result.roomId)
         assertTrue(result.name2votes.containsKey("user1"))
         assertNull(result.name2votes["user1"]?.vote) // Vote should be reset
+        assertEquals("task2", result.taskId) // New task must be stored, otherwise nobody can vote on it
+        assertEquals(result, room.task)
         verify(roomStorage, times(1)).save(org.mockito.kotlin.any())
     }
 }
