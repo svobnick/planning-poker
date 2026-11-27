@@ -34,6 +34,17 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// The jar serves the frontend from classpath:/static (see SpaConfig).
+// -PskipFrontendBuild takes an already built frontend/dist as is (used by the Dockerfile).
+tasks.bootJar {
+    if (!providers.gradleProperty("skipFrontendBuild").isPresent) {
+        dependsOn(":frontend:npmBuild")
+    }
+    from(rootProject.layout.projectDirectory.dir("frontend/dist")) {
+        into("BOOT-INF/classes/static")
+    }
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
     testLogging {

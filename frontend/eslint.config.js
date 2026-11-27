@@ -3,7 +3,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-    {ignores: ['build', 'node_modules']},
+    {ignores: ['dist', 'node_modules']},
     js.configs.recommended,
     reactHooks.configs.flat.recommended,
     {
