@@ -1,13 +1,13 @@
-import React, {useEffect, useState} from 'react';
-import {useLocation} from 'react-router';
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import {Navigate, useLocation, useParams} from 'react-router';
 
 import Menu from './Menu';
 import Task from './TaskComponent';
-// import Timer from './TimerComponent';
+import Timer from './TimerComponent';
 import Players from './PlayersComponent';
 import Card from './CardComponent';
-import Nav from "./Nav";
-import StatComponent from "./StatComponent";
+import Nav from './Nav';
+import StatComponent from './StatComponent';
 
 import '../styles/layout/_poker.scss';
 import '../styles/layout/_title.scss';
@@ -15,78 +15,112 @@ import '../styles/layout/_content.scss';
 import '../styles/layout/_poll.scss';
 import '../styles/layout/_unit.scss';
 
-import {getRoomId} from "../utils/url-utils"
-import {useStomp} from "../context/StompContext";
+import {useStomp} from '../context/StompContext';
+import {RoomContext} from '../context/RoomContext';
+import {getRequest} from '../utils/requests';
 
-export const RoomContext = React.createContext({
-    room: {},
-    result: null
-})
+// Who I am in this room survives a page refresh through sessionStorage (one player per tab).
+const loadSession = (roomId, state) => {
+    if (state?.userId) {
+        sessionStorage.setItem(roomId, JSON.stringify({roomId, userId: state.userId}));
+        return {roomId, userId: state.userId};
+    }
+    const stored = sessionStorage.getItem(roomId);
+    return stored ? JSON.parse(stored) : null;
+};
 
 const RoomComponent = () => {
+    const {roomId} = useParams();
     const location = useLocation();
-    const { client, connected } = useStomp();
+    const [session] = useState(() => loadSession(roomId, location.state));
 
-    const [roomId, setRoomId] = useState(getRoomId(location.pathname))
-    const [room, setRoom] = useState(location.state)
-    const [result, setResult] = useState(null)
+    if (!session) {
+        // Opened someone's room link without joining: go to the join form.
+        return <Navigate to={`/?invite=${roomId}`} replace/>;
+    }
+    return <Room session={session} initialTask={location.state?.task ?? null}/>;
+};
+
+const Room = ({session, initialTask}) => {
+    const {roomId, userId} = session;
+    const {client, connected} = useStomp();
+    const [task, setTask] = useState(initialTask);
+    const [result, setResult] = useState(null);
+    const [roomGone, setRoomGone] = useState(false);
+
+    // Always load the current task: the one in navigation state may be stale after a refresh.
+    useEffect(() => {
+        getRequest(`/room/${roomId}`)
+            .then((current) => {
+                setTask(current);
+                setResult(current.result ?? null);
+            })
+            .catch(() => {
+                // Rooms live in memory only, so after a backend restart the room is gone.
+                sessionStorage.removeItem(roomId);
+                setRoomGone(true);
+            });
+    }, [roomId]);
 
     useEffect(() => {
-        if (room !== undefined) {
-            localStorage.setItem(roomId, JSON.stringify(room));
-        } else {
-            const storedRoom = localStorage.getItem(roomId);
-            if (storedRoom) {
-                setRoom(JSON.parse(storedRoom));
-            }
+        if (!connected) {
+            return;
         }
-    }, [room, roomId]);
+        const subscriptions = [
+            client.subscribe(`/task/players/${roomId}`, (message) => {
+                const players = JSON.parse(message.body);
+                setTask((prev) => ({...prev, name2votes: players}));
+            }),
+            client.subscribe(`/task/name/${roomId}`, (message) => {
+                setTask((prev) => ({...prev, name: message.body}));
+            }),
+            client.subscribe(`/task/result/${roomId}`, (message) => {
+                setResult(JSON.parse(message.body));
+            }),
+            client.subscribe(`/task/new/${roomId}`, (message) => {
+                setTask(JSON.parse(message.body));
+                setResult(null);
+            }),
+        ];
+        return () => subscriptions.forEach((s) => s.unsubscribe());
+    }, [client, connected, roomId]);
 
-    useEffect(() => {
-        if (connected && room) {
-            const resultSubscription = client.subscribe(
-                `/task/result/${room.roomId}`,
-                (message) => {
-                    const resultMessage = JSON.parse(message.body);
-                    setResult(resultMessage);
-                }
-            );
-
-            const taskSubscription = client.subscribe(
-                `/task/new/${room.roomId}`,
-                (message) => {
-                    const newTask = JSON.parse(message.body);
-                    setRoom((prevRoom) => ({
-                        ...prevRoom,
-                        task: newTask,
-                    }));
-                    setResult(null);
-                }
-            );
-
-            // Отписка при размонтировании компонента
-            return () => {
-                resultSubscription.unsubscribe();
-                taskSubscription.unsubscribe();
-            };
+    const taskId = task?.taskId;
+    const updateTaskName = useCallback((name) => {
+        setTask((prev) => ({...prev, name}));
+        if (connected) {
+            client.publish({
+                destination: `/app/change-name/${roomId}`,
+                body: JSON.stringify({taskId, taskname: name}),
+            });
         }
-    }, [client, connected, room]);
+    }, [client, connected, roomId, taskId]);
+
+    const context = useMemo(
+        () => ({roomId, userId, task, result, updateTaskName}),
+        [roomId, userId, task, result, updateTaskName]
+    );
+
+    if (roomGone) {
+        return <Navigate to="/" replace/>;
+    }
+    if (!task) {
+        return null;
+    }
 
     return (
-        <RoomContext.Provider value={room}>
+        <RoomContext.Provider value={context}>
             <div className="poker">
                 <Menu/>
 
                 <div className="title">
                     <Task/>
-                    {/*<Timer/>*/}
+                    <Timer/>
                 </div>
 
                 <div className="content">
                     <div className="poll">
-                        {
-                            result != null ? <StatComponent/> : <Card/>
-                        }
+                        {result != null ? <StatComponent/> : <Card key={task.taskId}/>}
                     </div>
                     <div className="unit">
                         <Players/>
@@ -97,6 +131,6 @@ const RoomComponent = () => {
             </div>
         </RoomContext.Provider>
     );
-}
+};
 
 export default RoomComponent;

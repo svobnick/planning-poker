@@ -1,104 +1,42 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 
 import '../styles/layout/_timer.scss';
-import {postRequest} from "../utils/requests";
-import {RoomContext} from "./RoomComponent";
+import {postRequest} from '../utils/requests';
+import {useRoom} from '../context/RoomContext';
+
+export const formatTime = (millis) => {
+    const totalSeconds = Math.max(0, Math.floor(millis / 1000));
+    const minutes = String(Math.floor(totalSeconds / 60) % 60).padStart(2, '0');
+    const seconds = String(totalSeconds % 60).padStart(2, '0');
+    return `${minutes}:${seconds}`;
+};
 
 const TimerComponent = () => {
-    const [roomId, setRoomId] = useState("")
-    const [taskId, setTaskId] = useState("")
-    const [timerStart, setTimerStart] = useState(0)
-    const [showResult, setShowResult] = useState(false)
+    const {roomId, task, result} = useRoom();
+    const [now, setNow] = useState(() => Date.now());
+    const showResult = result != null;
 
     useEffect(() => {
-        startTimer()
+        if (showResult) {
+            return;
+        }
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, [showResult]);
 
-        let room = this.props.context.room
-        let task = this.props.context.room.task
-        let showResult = this.props.context.result != null
+    const elapsed = showResult ? result.elapsedTime : now - task.startAt;
 
-        setRoomId(room.roomId)
-        setTaskId(task.taskId)
-        setTimerStart(task.startAt)
-        setShowResult(showResult)
-    })
+    const finishVote = () => postRequest(`/finish/${roomId}`, task.taskId);
+    const startVote = () => postRequest(`/start/${roomId}`, task.taskId);
 
-    // static getDerivedStateFromProps(nextProps)
-    // {
-    //     let showResult = nextProps.context.result != null
-    //
-    //     if (showResult) {
-    //         clearInterval(this);
-    //         return {
-    //             timerTime: 0
-    //         };
-    //     }
-    //
-    //     return {
-    //         timerOn: !showResult,
-    //         showResult: showResult
-    //     };
-    // }
+    return (
+        <div className="timer">
+            <div className="timer__counter">{formatTime(elapsed)}</div>
+            <button className="timer__button" onClick={showResult ? startVote : finishVote}>
+                {showResult ? 'Start' : 'Stop'}
+            </button>
+        </div>
+    );
+};
 
-    const startTimer = (event) => {
-        this.setState({
-            timerOn: true,
-            timerTime: 0,
-            timerStart: Date.now()
-        });
-        this.timer = setInterval(() => {
-            this.setState({
-                timerTime: Date.now() - this.state.timerStart,
-                showResult: false
-            });
-        }, 1000);
-    };
-
-    const finishVote = (event) => {
-        postRequest("http://localhost:8090/finish/" + this.state.roomId, this.state.taskId.valueOf())
-            .then(response => {
-
-            })
-        this.setState({
-            timerOn: false,
-            timerTime: 0,
-            timerStart: undefined,
-            showResult: true
-        });
-        clearInterval(this.timer);
-    };
-
-    const startVote = (event) => {
-        postRequest("http://localhost:8090/start/" + this.state.roomId, this.state.taskId.valueOf())
-            .then(response => {
-
-            })
-    };
-
-    useEffect(() => {
-        const {timerTime} = this.state;
-        let seconds = ("0" + (Math.floor(timerTime / 1000) % 60)).slice(-2);
-        let minutes = ("0" + (Math.floor(timerTime / 60000) % 60)).slice(-2);
-        let buttonText = this.state.showResult ? "Start" : "Stop"
-        let onClick = this.state.showResult ? this.startVote : this.finishVote
-    })
-
-    // return (
-    //     <div className="timer">
-    //         <div className="timer__counter">{minutes}:{seconds}</div>
-    //         <button className="timer__button" onClick={onClick}>{buttonText}</button>
-    //     </div>
-    // );
-
-}
-
-const
-    TimerContextWrapper = () => (
-        <RoomContext.Consumer>
-            {/*{context =>*/}
-            {/*    <TimerComponent context={context}/>*/}
-            {/*}*/}
-        </RoomContext.Consumer>
-    )
-
-export default TimerContextWrapper;
+export default TimerComponent;

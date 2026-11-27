@@ -1,35 +1,16 @@
-import React from 'react';
+import {useNavigate} from 'react-router';
 
-import '../styles/helpers/_mixins.scss';
 import '../styles/layout/_nav.scss';
 
-class Nav extends React.Component {
-    constructor(props) {
-        super(props);
-
-        this.onLinkClick = this.onLinkClick.bind(this)
-    }
-
-    onLinkClick(path) {
-        this.props.history.push(path)
-    }
-
-    render() {
-        return (
-            <div className="nav">
-                <button className="nav__item" type="button"
-                        onClick={() => this.onLinkClick('/about')}>About
-                </button>
-                <button className="nav__item" type="button"
-                        onClick={() => this.onLinkClick("/rules")}>How It Works
-                </button>
-                <button className="nav__item" type="button"
-                        onClick={() => this.onLinkClick("/contacts")}>Contacts
-                </button>
-            </div>
-        );
-    }
-
-}
+const Nav = () => {
+    const navigate = useNavigate();
+    return (
+        <div className="nav">
+            <button className="nav__item" type="button" onClick={() => navigate('/about')}>About</button>
+            <button className="nav__item" type="button" onClick={() => navigate('/rules')}>How It Works</button>
+            <button className="nav__item" type="button" onClick={() => navigate('/contacts')}>Contacts</button>
+        </div>
+    );
+};
 
 export default Nav;
