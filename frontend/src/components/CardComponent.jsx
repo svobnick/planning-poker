@@ -1,15 +1,14 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 
 import '../styles/layout/_card.scss';
 import {postRequest} from "../utils/requests";
 import {RoomContext} from "./RoomComponent";
-import {useLocation} from "react-router-dom";
+import {useLocation} from "react-router";
 
 const cards = [0.5, 1, 2, 3, 5, 8, 13, 21, 34, 55];
 
 const CardComponent = () => {
     const location = useLocation();
-    console.log(location);
 
     const [roomId, setRoomId] = useState(null)
     const [taskId, setTaskId] = useState(null)
@@ -25,7 +24,7 @@ const CardComponent = () => {
             userName: username,
             vote: cards[i]
         }).then(response => {
-            // console.log(response)
+            console.log(response)
         })
     }
 
@@ -37,7 +36,7 @@ const CardComponent = () => {
         setUserId(room.userId)
         setUsername(task.name2votes[room.userId].username)
         setTaskId(task.taskId)
-    })
+    }, [location.state])
 
     return (
         <div className="card__holder">

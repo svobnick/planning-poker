@@ -7,10 +7,9 @@ const postRequest = (url, params) => {
         },
         body: typeof params === 'string' ? params : JSON.stringify(params)
     }).then(response => {
-        console.log(response);
         return response.json();
     }).catch(error => {
-        console.log(error);
+
     });
 }
 

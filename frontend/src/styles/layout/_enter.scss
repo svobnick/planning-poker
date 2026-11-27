@@ -1,4 +1,4 @@
-@import '../helpers/_mixins.scss';
+@use '../helpers/mixins' as *;
 
 .enter {
   display: block;

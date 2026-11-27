@@ -1,41 +1,37 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 
 import '../styles/layout/_players.scss';
 import Person from './Person';
 import Invite from './InviteComponent';
-import {Client} from "@stomp/stompjs";
 import {RoomContext} from "./RoomComponent";
-import {useLocation} from "react-router-dom";
+import {useLocation} from "react-router";
+import {useStomp} from "../context/StompContext";
 
-const client = new Client()
 
 const PlayersComponent = () => {
     const location = useLocation();
-    console.log(location);
-
+    const { client, connected } = useStomp();
     const [players, setPlayers] = useState([])
-    const [room, setRoom] = useState(null)
+    const [room] = useState(null)
 
     useEffect(() => {
         let room = location.state
         let task = location.state.task
         setPlayers(task.name2votes)
 
-        client.configure({
-            brokerURL: "ws://localhost:8090/poker",
-            onConnect: () => {
-                client.subscribe(
-                    "/task/players/" + room.roomId,
-                    message => {
-                        this.setState({players: JSON.parse(message.body)})
-                    },
-                    {lol: "kek"}
-                )
-            }
-        });
-    });
-
-    client.activate();
+        if (connected && room) {
+            const subscription = client.subscribe(
+                `/task/players/${room.roomId}`,
+                (message) => {
+                    const body = JSON.parse(message.body);
+                    setPlayers(body);
+                }
+            );
+            return () => {
+                subscription.unsubscribe();
+            };
+        }
+    }, [connected, client, location.state, room]);
 
     let playersIds = Object.keys(players).sort()
     return (

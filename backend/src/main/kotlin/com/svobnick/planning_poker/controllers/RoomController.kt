@@ -30,7 +30,7 @@ class RoomController {
     @PostMapping("/join")
     fun joinToRoom(@RequestBody joinRequest: JoinRoomRequest): ResponseEntity<JoinRoomResponse> {
         val result = roomService.joinToRoom(joinRequest)
-        messaging.convertAndSend("/task/players/${result.roomId}", result.task.name2votes)
+        messaging.convertAndSend("/task/players/${result.roomId}", result.task.name2votes as Any)
         return ResponseEntity.ok(result)
     }
 }

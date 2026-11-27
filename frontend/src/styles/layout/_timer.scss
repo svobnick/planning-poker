@@ -1,6 +1,6 @@
+@use "../helpers/snippets" as *;
+@use "../helpers/mixins" as *;
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500&display=swap');
-@import "../helpers/snippets.scss";
-@import "../helpers/mixins.scss";
 
 .timer {
   display: flex;

@@ -1,5 +1,5 @@
-@import '../helpers/_snippets.scss';
-@import '../helpers/_mixins.scss';
+@use '../helpers/snippets' as *;
+@use '../helpers/mixins' as *;
 
 .join {
   display: flex;

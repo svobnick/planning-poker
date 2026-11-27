@@ -1,5 +1,5 @@
-@import "../helpers/mixins.scss";
-@import "../helpers/snippets.scss";
+@use "../helpers/mixins" as *;
+@use "../helpers/snippets" as *;
 
 .card {
   display: flex;

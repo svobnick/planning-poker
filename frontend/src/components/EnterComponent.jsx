@@ -1,6 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {useSearchParams} from "react-router-dom";
+import {useNavigate} from 'react-router';
+import {useSearchParams} from "react-router";
 import {postRequest} from '../utils/requests'
 
 import '../styles/layout/_enter.scss';
@@ -9,7 +9,7 @@ import '../styles/layout/_error.scss';
 import '../styles/layout/_join.scss';
 
 const EnterComponent = (props) => {
-    const [searchParams, setSearchParams] = useSearchParams({});
+    const [searchParams] = useSearchParams({});
     const [username, setUsername] = useState("");
     const [roomId, setRoomId] = useState("");
     let navigate = useNavigate();
@@ -61,7 +61,6 @@ const EnterComponent = (props) => {
                 roomId: roomId
             })
                 .then(response => {
-                    console.log("kek")
                     navigate("room/" + response.task.roomId,
                         {state: response})
                 })

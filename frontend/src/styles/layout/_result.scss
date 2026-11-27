@@ -1,4 +1,4 @@
-@import "../helpers/snippets.scss";
+@use "../helpers/snippets" as *;
 
 .result {
   display: flex;

@@ -1,4 +1,4 @@
-@import "../helpers/snippets.scss";
+@use "../helpers/snippets" as *;
 
 .players {
   display: block;

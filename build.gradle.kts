@@ -1,26 +1,17 @@
 description = "planning-poker"
 
 plugins {
-    kotlin("jvm") version "1.7.10" apply false
-    java
+    kotlin("jvm") version "2.4.21" apply false
+    kotlin("plugin.spring") version "2.4.21" apply false
+    id("org.springframework.boot") version "4.2.0" apply false
+    id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
 subprojects {
-    apply {
-        plugin("org.jetbrains.kotlin.jvm")
-    }
-
     group = "com.svobnick"
     version = "1.0-SNAPSHOT"
 
     repositories {
         mavenCentral()
-        maven(url = "https://maven.restlet.org")
-    }
-
-    val implementation by configurations
-
-    dependencies {
-        implementation(kotlin("stdlib-jdk8"))
     }
 }

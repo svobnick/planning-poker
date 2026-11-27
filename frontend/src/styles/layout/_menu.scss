@@ -1,4 +1,4 @@
-@import '../helpers/_snippets.scss';
+@use '../helpers/snippets' as *;
 
 .menu {
   display: block;

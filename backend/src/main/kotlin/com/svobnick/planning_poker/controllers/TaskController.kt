@@ -33,7 +33,7 @@ class TaskController {
     @PostMapping("/vote/{roomId}")
     fun vote(@PathVariable roomId: String, @RequestBody request: VoteRequest): ResponseEntity<Any> {
         val task = taskService.vote(request)
-        messaging.convertAndSend("/task/players/${roomId}", task.name2votes)
+        messaging.convertAndSend("/task/players/${roomId}", task.name2votes as Any)
         if (taskService.isVoteOver(task.name2votes.values)) {
             messaging.convertAndSend("/task/result/${roomId}", taskService.computeResult(task.name2votes, task.startAt))
         }

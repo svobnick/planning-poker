@@ -1,23 +1,42 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 description = "backend"
 
-val kotlin_version: String by properties
-val spring_boot_version: String by properties
-val jackson_version: String by properties
-val junit_version: String by properties
+val jvmTargetVersion = providers.gradleProperty("jvmTargetVersion").get()
 
 plugins {
-    id("org.springframework.boot").version("2.7.2")
+    kotlin("jvm")
+    kotlin("plugin.spring")
+    id("org.springframework.boot")
+    id("io.spring.dependency-management")
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
+    targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
+        jvmTarget.set(JvmTarget.fromTarget(jvmTargetVersion))
+    }
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web:$spring_boot_version")
-    implementation("org.springframework.boot:spring-boot-starter-websocket:$spring_boot_version")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-websocket")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("tools.jackson.module:jackson-module-kotlin")
 
-    implementation("org.jetbrains.kotlin:kotlin-reflect:$kotlin_version")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
 
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:$jackson_version")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test:$spring_boot_version")
-    testImplementation("junit:junit:$junit_version")
+tasks.withType<Test> {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
 }

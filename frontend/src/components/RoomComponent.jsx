@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {useLocation} from 'react-router-dom';
+import React, {useEffect, useState} from 'react';
+import {useLocation} from 'react-router';
 
 import Menu from './Menu';
 import Task from './TaskComponent';
@@ -16,54 +16,61 @@ import '../styles/layout/_poll.scss';
 import '../styles/layout/_unit.scss';
 
 import {getRoomId} from "../utils/url-utils"
-import {Client} from "@stomp/stompjs";
+import {useStomp} from "../context/StompContext";
 
 export const RoomContext = React.createContext({
     room: {},
     result: null
 })
 
-const client = new Client()
-
 const RoomComponent = () => {
     const location = useLocation();
-    console.log(location);
+    const { client, connected } = useStomp();
 
     const [roomId, setRoomId] = useState(getRoomId(location.pathname))
     const [room, setRoom] = useState(location.state)
     const [result, setResult] = useState(null)
 
-    if (room !== undefined) {
-        localStorage.setItem(roomId, JSON.stringify(room))
-    } else {
-        setRoom(JSON.parse(localStorage.getItem(roomId)))
-    }
-
-    client.configure({
-        brokerURL: "ws://localhost:8090/poker",
-        onConnect: () => {
-            client.subscribe(
-                "/task/result/" + room.roomId,
-                message => {
-                    let resultMessage = JSON.parse(message.body)
-                    console.log(resultMessage)
-                    setResult(resultMessage)
-                }
-            )
-
-            client.subscribe(
-                "/task/new/" + room.roomId,
-                message => {
-                    room.task = JSON.parse(message.body)
-                    setRoom(room)
-                    setResult(null)
-                }
-            )
+    useEffect(() => {
+        if (room !== undefined) {
+            localStorage.setItem(roomId, JSON.stringify(room));
+        } else {
+            const storedRoom = localStorage.getItem(roomId);
+            if (storedRoom) {
+                setRoom(JSON.parse(storedRoom));
+            }
         }
-    });
+    }, [room, roomId]);
 
-    client.activate();
+    useEffect(() => {
+        if (connected && room) {
+            const resultSubscription = client.subscribe(
+                `/task/result/${room.roomId}`,
+                (message) => {
+                    const resultMessage = JSON.parse(message.body);
+                    setResult(resultMessage);
+                }
+            );
 
+            const taskSubscription = client.subscribe(
+                `/task/new/${room.roomId}`,
+                (message) => {
+                    const newTask = JSON.parse(message.body);
+                    setRoom((prevRoom) => ({
+                        ...prevRoom,
+                        task: newTask,
+                    }));
+                    setResult(null);
+                }
+            );
+
+            // Отписка при размонтировании компонента
+            return () => {
+                resultSubscription.unsubscribe();
+                taskSubscription.unsubscribe();
+            };
+        }
+    }, [client, connected, room]);
 
     return (
         <RoomContext.Provider value={room}>
