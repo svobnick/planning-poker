@@ -43,7 +43,7 @@ class TaskControllerTest {
         `when`(taskService.vote(org.mockito.kotlin.any())).thenReturn(task)
         `when`(taskService.isVoteOver(org.mockito.kotlin.any())).thenReturn(false)
 
-        mockMvc.perform(post("/vote/$roomId")
+        mockMvc.perform(post("/api/vote/$roomId")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk)
@@ -65,7 +65,7 @@ class TaskControllerTest {
         `when`(taskService.isVoteOver(org.mockito.kotlin.any())).thenReturn(true)
         `when`(taskService.computeResult(org.mockito.kotlin.any(), org.mockito.kotlin.any())).thenReturn(result)
 
-        mockMvc.perform(post("/vote/$roomId")
+        mockMvc.perform(post("/api/vote/$roomId")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk)
@@ -93,7 +93,7 @@ class TaskControllerTest {
         `when`(taskService.getTask(taskId)).thenReturn(task)
         `when`(taskService.computeResult(org.mockito.kotlin.any(), org.mockito.kotlin.any())).thenReturn(result)
 
-        mockMvc.perform(post("/finish/$roomId")
+        mockMvc.perform(post("/api/finish/$roomId")
             .contentType(MediaType.APPLICATION_JSON)
             .content(taskId)) // Body is just the string taskId
             .andExpect(status().isOk)
@@ -112,7 +112,7 @@ class TaskControllerTest {
 
         `when`(taskService.startNewTaskRequest(roomId, taskId)).thenReturn(newTask)
 
-        mockMvc.perform(post("/start/$roomId")
+        mockMvc.perform(post("/api/start/$roomId")
             .contentType(MediaType.APPLICATION_JSON)
             .content(taskId)) // Body is just the string taskId
             .andExpect(status().isOk)

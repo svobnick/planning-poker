@@ -1,3 +1,4 @@
-// Backend address. Set VITE_API_URL at build time to point somewhere else.
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8090';
-export const WS_URL = API_URL.replace(/^http/, 'ws') + '/poker';
+// The backend serves the frontend, so both live on the same host.
+// In dev, Vite proxies /api and /poker to the backend (see vite.config.js).
+export const API_URL = '/api';
+export const WS_URL = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/poker`;

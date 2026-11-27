@@ -43,7 +43,7 @@ class RoomControllerTest {
 
         `when`(roomService.createNewRoom(org.mockito.kotlin.any())).thenReturn(response)
 
-        mockMvc.perform(post("/create")
+        mockMvc.perform(post("/api/create")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk)
@@ -58,7 +58,7 @@ class RoomControllerTest {
 
         `when`(roomService.joinToRoom(org.mockito.kotlin.any())).thenReturn(response)
 
-        mockMvc.perform(post("/join")
+        mockMvc.perform(post("/api/join")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk)
