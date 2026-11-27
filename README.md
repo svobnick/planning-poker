@@ -8,23 +8,45 @@ The key reason to use planning poker is to avoid the influence of the other team
 
 ## Getting Started
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+Requirements: JDK 21+ and Node.js 22.22+ (or just Docker).
 
-Requirements: JDK 21+ and Node.js 22.22+.
-
-Backend (Spring Boot 4, Kotlin):
+### Run with Docker
 
 ```
-$ ./gradlew clean build
-$ ./gradlew bootRun
+docker build -t planning-poker .
+docker run -p 8090:8090 planning-poker
 ```
 
-Frontend (React 19, Vite):
+Open http://localhost:8090.
+
+### Run as a single jar
 
 ```
-$ cd frontend
-$ npm install
-$ npm start
+./gradlew :backend:bootJar
+java -jar backend/build/libs/backend-1.0-SNAPSHOT.jar
 ```
 
-After these instructions you can check backend on port 8090 and frontend on 3000.
+The jar builds the frontend with npm and serves it on port 8090 together with the API (`/api/*`) and WebSocket (`/poker`).
+
+### Development
+
+Backend (Spring Boot 4, Kotlin) on port 8090:
+
+```
+./gradlew :backend:bootRun
+```
+
+Frontend (React 19, Vite) on port 3000, with hot reload. It proxies `/api` and `/poker` to the backend:
+
+```
+cd frontend
+npm install
+npm start
+```
+
+Tests and lint:
+
+```
+./gradlew :backend:test
+cd frontend && npm run lint
+```

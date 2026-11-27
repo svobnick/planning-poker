@@ -1,0 +1,7 @@
+.git
+.gradle
+.idea
+.claude
+**/build
+**/node_modules
+frontend/dist
