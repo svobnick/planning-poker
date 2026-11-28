@@ -58,5 +58,5 @@ Tests and lint:
 
 ```
 ./gradlew :backend:test
-cd frontend && npm run lint
+cd frontend && npm test && npm run lint
 ```

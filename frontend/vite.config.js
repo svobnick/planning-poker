@@ -12,4 +12,8 @@ export default defineConfig({
             '/poker': {target: backend, ws: true},
         },
     },
+    test: {
+        environment: 'jsdom',
+        setupFiles: './src/test/setup.js',
+    },
 });
