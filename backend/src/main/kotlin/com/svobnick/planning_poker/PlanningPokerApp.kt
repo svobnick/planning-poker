@@ -9,7 +9,7 @@ open class PlanningPokerApp {
     companion object {
         @JvmStatic
         fun main(args: Array<String>) {
-            SpringApplication.run(PlanningPokerApp::class.java)
+            SpringApplication.run(PlanningPokerApp::class.java, *args)
         }
     }
 }
