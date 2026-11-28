@@ -1,5 +1,6 @@
 package com.svobnick.planning_poker.utils
 
+import com.svobnick.planning_poker.model.Task
 import com.svobnick.planning_poker.model.Vote
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -28,5 +29,18 @@ class ResultCalculatorTest {
     fun missingVotesAreIgnored() {
         assertEquals(Pair(1, 8f), ResultCalculator.computeResult(votes(8f, null)))
         assertEquals(Pair(0, 0f), ResultCalculator.computeResult(votes(null, null)))
+    }
+
+    @Test
+    fun resultGroupsNamesByCard() {
+        val task = Task("t1", "r1", startAt = 1000)
+        task.name2votes.putAll(mapOf(
+            "a" to Vote("Alice", 5f), "b" to Vote("Bob", 5f), "c" to Vote("Carol", 13f), "d" to Vote("Dan", null)
+        ))
+        val result = ResultCalculator.result(task, now = 61_000)
+        assertEquals(8f, result.average)
+        assertEquals(3, result.votesAmount)
+        assertEquals(60_000, result.elapsedTime)
+        assertEquals(mapOf(5f to listOf("Alice", "Bob"), 13f to listOf("Carol")), result.votes2names)
     }
 }

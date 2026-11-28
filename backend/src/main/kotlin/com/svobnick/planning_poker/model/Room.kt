@@ -1,15 +1,16 @@
 package com.svobnick.planning_poker.model
 
-data class Room(
-    var roomId: String? = null,
-    val createdAt: Long = System.currentTimeMillis(),
-    var task: Task? = null
-) : HasId {
-    override fun id(): String? {
-        return roomId
-    }
+/**
+ * A room and its current round. The room object is also the lock: everything that reads or
+ * changes the round does it inside synchronized(room) (see RoomService).
+ */
+class Room(
+    val roomId: String,
+    var task: Task,
+) {
+    val createdAt: Long = System.currentTimeMillis()
 
-    override fun setId(id: String) {
-        roomId = id
-    }
+    // When someone last entered or left the room; empty rooms are removed some time after it.
+    @Volatile
+    var lastActivityAt: Long = createdAt
 }

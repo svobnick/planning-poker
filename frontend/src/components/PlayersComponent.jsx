@@ -15,7 +15,8 @@ const PlayersComponent = () => {
                 {playersIds.map((id) => (
                     <Person key={id}
                             username={players[id].username}
-                            answered={players[id].vote !== null}/>
+                            answered={players[id].vote !== null}
+                            offline={players[id].online === false}/>
                 ))}
             </div>
 

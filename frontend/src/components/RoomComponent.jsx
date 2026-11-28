@@ -82,8 +82,15 @@ const Room = ({session, initialTask}) => {
                 setResult(null);
             }),
         ];
-        return () => subscriptions.forEach((s) => s.unsubscribe());
-    }, [client, connected, roomId]);
+        // Tell the server I'm here, so it knows who is still in the room (sent again after a reconnect).
+        client.publish({destination: `/app/enter/${roomId}`, body: userId});
+        return () => {
+            subscriptions.forEach((s) => s.unsubscribe());
+            if (client.connected) {
+                client.publish({destination: `/app/leave/${roomId}`, body: userId});
+            }
+        };
+    }, [client, connected, roomId, userId]);
 
     const taskId = task?.taskId;
     const updateTaskName = useCallback((name) => {

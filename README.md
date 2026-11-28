@@ -44,6 +44,16 @@ npm install
 npm start
 ```
 
+### Settings
+
+Players who close the tab are shown as gone after `poker.leave-grace` (15s) and no longer block the round.
+Empty rooms are removed `poker.room-ttl` (6h) after the last player left. Change them with arguments:
+
+```
+java -jar app.jar --poker.room-ttl=PT2H
+docker run -p 8090:8090 planning-poker --poker.room-ttl=PT2H
+```
+
 Tests and lint:
 
 ```
