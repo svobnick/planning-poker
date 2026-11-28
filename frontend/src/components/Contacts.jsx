@@ -25,7 +25,7 @@ class Contacts extends React.Component {
                 <div className="about__text">
                     <div className="contacts">
                         <h4 className="contacts__title"><span role="img" aria-label="letter">💌</span> Email</h4>
-                        <a className="contacts__text" href="mailto:svobnick@ya.ru">planningpoker@ask.io</a>
+                        <a className="contacts__text" href="mailto:svobnick@gmail.com">svobnick@gmail.com</a>
                     </div>
                     <div className="contacts">
                         <h4 className="contacts__title"><span role="img" aria-label="robot">🤖</span> Project on Github

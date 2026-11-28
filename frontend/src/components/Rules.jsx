@@ -17,7 +17,7 @@ class Rules extends React.Component {
                 <div className="about__head">
                     <img className="about__head-img" alt="rules logo" src={Chart} />
                     <h1 className="about__head-title">How It Works</h1>
-                    <p className="about__head-lead">Listen, can you meet me at Twin Pines Mall tonight at 1:15?</p>
+                    <p className="about__head-lead">From an empty room to a team estimate in a few clicks.</p>
                 </div>
 
                 <div className="about__text">
@@ -69,7 +69,8 @@ class Rules extends React.Component {
                         <h3 className="note__title"><span role="img" aria-label="refresh">🔄</span> Play again</h3>
                         <p className="note__content">
                             If you want continue setting sprint goals with the same team, proceed by clicking the appropriate button.
-                            When your pointing session is over, you can simply close your web page, and you will be automatically remove from the room.
+                            When your pointing session is over, you can simply close the page: you will be shown as gone,
+                            and the rest of the team won't have to wait for your vote.
                         </p>
                     </div>
 
