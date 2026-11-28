@@ -5,3 +5,19 @@
   padding: 1rem;
   width: 100%;
 }
+.poker__offline {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+
+  padding: 0.5rem 1rem;
+
+  font-size: 0.875rem;
+  color: #FFFFFF;
+
+  background-color: rgb(255, 55, 95);
+  border-radius: 8px;
+  box-shadow: 2px 4px 10px rgba(255, 55, 95, 0.3);
+}

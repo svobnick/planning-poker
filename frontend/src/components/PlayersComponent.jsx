@@ -6,7 +6,7 @@ import {useRoom} from '../context/RoomContext';
 const PlayersComponent = () => {
     const {task} = useRoom();
     const players = task.name2votes;
-    const playersIds = Object.keys(players).sort();
+    const playersIds = Object.keys(players); // in the order they joined
 
     return (
         <div className="players">

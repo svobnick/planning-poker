@@ -2,15 +2,16 @@ import {createContext, useContext, useEffect, useState} from 'react';
 import {Client} from '@stomp/stompjs';
 import {WS_URL} from '../utils/api';
 
-const StompContext = createContext(null);
+export const StompContext = createContext(null);
 
+// status: 'connecting' at start, 'connected', or 'lost' while the client keeps reconnecting.
 export const StompProvider = ({children}) => {
-    const [connected, setConnected] = useState(false);
+    const [status, setStatus] = useState('connecting');
     const [client] = useState(() => new Client({
         brokerURL: WS_URL,
-        reconnectDelay: 5000,
-        onConnect: () => setConnected(true),
-        onWebSocketClose: () => setConnected(false),
+        reconnectDelay: 3000,
+        onConnect: () => setStatus('connected'),
+        onWebSocketClose: () => setStatus('lost'),
         onStompError: (frame) => console.error('STOMP error: ', frame),
     }));
 
@@ -22,7 +23,7 @@ export const StompProvider = ({children}) => {
     }, [client]);
 
     return (
-        <StompContext.Provider value={{client, connected}}>
+        <StompContext.Provider value={{client, connected: status === 'connected', status}}>
             {children}
         </StompContext.Provider>
     );

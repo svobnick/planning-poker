@@ -13,6 +13,7 @@ const EnterComponent = () => {
     const [roomId, setRoomId] = useState(() => searchParams.get('invite') ?? '');
     const [nameError, setNameError] = useState(false);
     const [roomError, setRoomError] = useState(false);
+    const [message, setMessage] = useState('');
     const nameRef = useRef(null);
     const roomRef = useRef(null);
     const navigate = useNavigate();
@@ -32,9 +33,10 @@ const EnterComponent = () => {
         if (!requireName()) {
             return;
         }
+        setMessage('');
         postRequest('/create', {username: username.trim()})
             .then(enterRoom)
-            .catch((error) => console.error('Create room failed', error));
+            .catch((error) => setMessage(error.message));
     };
 
     const onJoinClick = () => {
@@ -46,11 +48,17 @@ const EnterComponent = () => {
         if (!requireName()) {
             return;
         }
+        setMessage('');
         postRequest('/join', {username: username.trim(), roomId: roomId.trim()})
             .then(enterRoom)
-            .catch(() => {
-                setRoomError(true);
-                roomRef.current.focus();
+            .catch((error) => {
+                if (error.status === 404) {
+                    setRoomError(true);
+                    roomRef.current.focus();
+                    setMessage('Room not found. It may have ended, ask for a new link.');
+                } else {
+                    setMessage(error.message);
+                }
             });
     };
 
@@ -67,6 +75,7 @@ const EnterComponent = () => {
                         setUsername(event.target.value);
                         setNameError(false);
                     }}
+                    maxLength={40}
                     type="text"
                     className={nameError ? 'field__control error' : 'field__control'}
                     id="name"/>
@@ -110,6 +119,8 @@ const EnterComponent = () => {
                 </button>
 
             </div>
+
+            {message && <p className="enter__message" role="alert">{message}</p>}
         </div>
     );
 };

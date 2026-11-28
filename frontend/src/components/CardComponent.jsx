@@ -16,9 +16,8 @@ const CardComponent = () => {
         postRequest(`/vote/${roomId}`, {
             taskId: task.taskId,
             userId: userId,
-            userName: task.name2votes[userId]?.username,
             vote: cards[i]
-        }).catch((error) => console.error('Vote failed', error));
+        }).catch(() => setSelectedCard(null)); // not counted, so don't show it as picked
     };
 
     return (

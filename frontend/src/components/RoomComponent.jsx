@@ -43,24 +43,28 @@ const RoomComponent = () => {
 
 const Room = ({session, initialTask}) => {
     const {roomId, userId} = session;
-    const {client, connected} = useStomp();
+    const {client, connected, status} = useStomp();
     const [task, setTask] = useState(initialTask);
     const [result, setResult] = useState(null);
     const [roomGone, setRoomGone] = useState(false);
 
-    // Always load the current task: the one in navigation state may be stale after a refresh.
+    // Load the current round when the page opens and again after every (re)connect:
+    // the round in navigation state may be stale, and messages sent while offline are lost.
     useEffect(() => {
         getRequest(`/room/${roomId}`)
             .then((current) => {
                 setTask(current);
                 setResult(current.result ?? null);
             })
-            .catch(() => {
-                // Rooms live in memory only, so after a backend restart the room is gone.
-                sessionStorage.removeItem(roomId);
-                setRoomGone(true);
+            .catch((error) => {
+                if (error.status === 404) {
+                    // Rooms live in memory only, so after a backend restart the room is gone.
+                    sessionStorage.removeItem(roomId);
+                    setRoomGone(true);
+                }
+                // Otherwise the server is down: the reconnect will load the room again.
             });
-    }, [roomId]);
+    }, [roomId, connected]);
 
     useEffect(() => {
         if (!connected) {
@@ -111,13 +115,17 @@ const Room = ({session, initialTask}) => {
     if (roomGone) {
         return <Navigate to="/" replace/>;
     }
+    const offline = status === 'lost' && (
+        <div className="poker__offline" role="status">Connection lost. Reconnecting…</div>
+    );
     if (!task) {
-        return null;
+        return offline || null; // still loading, or the server is down after a refresh
     }
 
     return (
         <RoomContext.Provider value={context}>
             <div className="poker">
+                {offline}
                 <Menu/>
 
                 <div className="title">
