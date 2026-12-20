@@ -7,6 +7,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # Vite 8 supports only sass 1.x
+      - dependency-name: sass
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gradle
     directory: /
