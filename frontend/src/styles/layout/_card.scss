@@ -15,9 +15,8 @@
   .card__number {
     @extend %number;
 
-    color: transparent;
-    -webkit-background-clip: text;
-    background-image: linear-gradient(180deg, #444BE0 0%, #6123E5 105.18%);
+    color: #4A50E0;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -31,9 +30,8 @@
   .vote-number {
     @extend %number;
 
-    color: transparent;
-    -webkit-background-clip: text;
-    background-image: linear-gradient(to top left,#f50057,#9b51e0);
+    color: #D6336C;
+    font-variant-numeric: tabular-nums;
   }
 }
 

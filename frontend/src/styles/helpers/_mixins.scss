@@ -1,6 +1,6 @@
 @mixin nav {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
 
   padding: 0.5rem;
@@ -16,7 +16,7 @@
 
 
   &:hover {
-    color: #8D8BFF;
+    color: #3C42CC;
   }
 }
 
@@ -31,20 +31,19 @@
   background: transparent;
   border-radius: 8px;
 
-  border: 1px solid #585EE6;
+  border: 1px solid #4A50E0;
   outline: none;
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 
-  color: #585EE6;
+  color: #4A50E0;
   text-align: center;
   text-decoration: none;
 
   &:hover {
     color: #FFFFFF;
-    text-shadow: 1px 1px 2px rgba(20, 44, 73, 0.31), -1px -1px 2px rgba(151, 153, 255, 0.9);
-    background: linear-gradient(74.08deg, #7E7BFF -7.64%, #464CE2 145.94%);
-    border: 1px solid #FFFFFF;
-    transition: background 0.375s;
+    background: #4A50E0;
+    border-color: #4A50E0;
   }
 
   &:active {
@@ -65,8 +64,9 @@
 
   padding: 0.5rem 2rem;
 
-  background: linear-gradient(88.63deg, #8D8BFF -7.64%, #585EE6 145.94%);
-  box-shadow: 6px 9px 40px rgba(63, 60, 255, 0.44), 6px 6px 16px #A6ABBD;
+  background: #4A50E0;
+  box-shadow: 0 2px 6px rgba(40, 44, 90, 0.18);
+  transition: background-color 0.15s ease, transform 0.1s ease;
   border-radius: 8px;
 
   border: none;
@@ -76,11 +76,9 @@
   color: #FFFFFF;
   text-align: center;
   text-decoration: none;
-  text-shadow: 1px 1px 2px rgba(20, 44, 73, 0.31), -1px -1px 2px rgba(151, 153, 255, 0.9);
 
   &:hover {
-    background: linear-gradient(74.08deg, #7E7BFF -7.64%, #464CE2 145.94%);
-    transition: all 0.375s;
+    background: #3C42CC;
   }
 
   &:active {
@@ -103,19 +101,19 @@
 
   background: transparent;
   border-radius: 8px;
-  border: 1px solid #C5CBFF;
+  border: 1px solid #A9AEF2;
 
   outline: none;
   cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
 
-  color: #C5CBFF;
+  color: #4A50E0;
   text-align: center;
   text-decoration: none;
 
   &:hover {
-    color: #444BE0;
-    border: 1px solid #444BE0;
-    transition: all 0.375s;
+    color: #3C42CC;
+    border-color: #4A50E0;
   }
 
   &:active {
@@ -132,15 +130,16 @@
   width: 5.4rem;
   min-height: 7.2rem;
 
-  background: linear-gradient(312.52deg, rgba(236, 238, 255, 0.4) 0%, rgba(255, 255, 255, 0.4) 105.18%), #ECEEFF;
+  background: #EEF0FF;
   box-shadow: 10px 10px 20px #A6ABBD, -10px -10px 20px #FAFBFF;
   border-radius: 16px;
 
   border: none;
   cursor: pointer;
+  transition: transform 0.15s ease;
 
   &:hover {
-    transform: scale(1.02);
+    transform: translateY(-2px);
   }
 
   &:active {

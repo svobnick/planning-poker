@@ -6,7 +6,7 @@ const Menu = () => {
     const navigate = useNavigate();
     return (
         <div className="menu">
-            <h1 className="menu__logo" onClick={() => navigate('/')}>Planning<br/> Poker</h1>
+            <h1 className="menu__logo" onClick={() => navigate('/')}>Planning Poker</h1>
         </div>
     );
 };

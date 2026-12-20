@@ -48,7 +48,7 @@
         box-shadow: inset 2px 2px 5px rgba(136, 165, 191, 0.38), inset -3px -3px 7px #FFFFFF,
         4px 5px 10px #C2C8FC;
 
-        transition: all 0.375s;
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
       }
 
       &::placeholder {

@@ -11,7 +11,7 @@ describe('InviteComponent', () => {
         renderPage(<Invite/>, {room: {roomId: 'room-1'}});
         await user.click(screen.getByText('Copy link'));
         expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/?invite=room-1`);
-        expect(await screen.findByText('Copied!')).toBeInTheDocument();
+        expect(await screen.findByText('Copied')).toBeInTheDocument();
     });
 
     it('selects the link when the clipboard is not allowed', async () => {

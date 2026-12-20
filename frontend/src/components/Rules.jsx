@@ -17,7 +17,7 @@ const Rules = () => (
 
         <div className="about__text">
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="partyhat">🎉</span> Start</h3>
+                <h3 className="note__title">Start</h3>
                 <p className="note__content">
                     Enter your name so other players can see who you are.
                     After that, you can create a new room or join an existing one — just paste the link into the special field.
@@ -25,7 +25,7 @@ const Rules = () => (
             </div>
 
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="thinking">🤔</span> Invite team</h3>
+                <h3 className="note__title">Invite team</h3>
                 <p className="note__content">
                     You can start session with as many people as you want.
                     After authorization you’ll get access to the playing field — and you can add folks here.
@@ -35,7 +35,7 @@ const Rules = () => (
             </div>
 
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="box">🗳</span> Vote</h3>
+                <h3 className="note__title">Vote</h3>
                 <p className="note__content">
                     Firstly introduce the task in details the team is going to estimate.
                     You can add description into special form — it will updating in realtime without any additional actions.
@@ -46,14 +46,14 @@ const Rules = () => (
             </div>
 
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="hourglass">⌛</span> Finishing</h3>
+                <h3 className="note__title">Finishing</h3>
                 <p className="note__content">
                     The play ends when all voted or any player pressed the button «Stop» near the timer.
                 </p>
             </div>
 
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="chart">📊</span> Statistics</h3>
+                <h3 className="note__title">Statistics</h3>
                 <p className="note__content">
                     Our stats includes data about average result of the voting, time spent, number of estimates and voting distribution.
                     You can use this information in group discussion and decision making process.
@@ -61,7 +61,7 @@ const Rules = () => (
             </div>
 
             <div className="note">
-                <h3 className="note__title"><span role="img" aria-label="refresh">🔄</span> Play again</h3>
+                <h3 className="note__title">Play again</h3>
                 <p className="note__content">
                     If you want continue setting sprint goals with the same team, proceed by clicking the appropriate button.
                     When your pointing session is over, you can simply close the page: you will be shown as gone,

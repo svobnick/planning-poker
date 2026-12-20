@@ -32,7 +32,7 @@ const InviteComponent = () => {
                        value={inviteLink} readOnly onFocus={(event) => event.target.select()}/>
             </div>
             <button className="invite__button" onClick={copy}>
-                {copied ? 'Copied!' : 'Copy link'}
+                {copied ? 'Copied' : 'Copy link'}
             </button>
         </div>
     );

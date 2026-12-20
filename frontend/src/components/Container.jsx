@@ -14,7 +14,7 @@ const Container = () => (
             <img className="head__image" src={Logo} alt="poker logo"/>
         </div>
         <form className="form">
-            <h2 className="form__title">Let's start!</h2>
+            <h2 className="form__title">Let's start</h2>
             <EnterComponent/>
             <Nav/>
         </form>
