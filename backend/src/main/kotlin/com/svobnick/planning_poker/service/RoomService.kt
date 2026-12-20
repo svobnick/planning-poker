@@ -7,6 +7,7 @@ import com.svobnick.planning_poker.model.response.JoinRoomResponse
 import com.svobnick.planning_poker.model.response.TaskResultResponse
 import com.svobnick.planning_poker.storage.RoomStorage
 import com.svobnick.planning_poker.utils.ResultCalculator
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -18,9 +19,14 @@ import java.util.UUID
 class RoomService(
     private val rooms: RoomStorage,
     private val events: RoomEvents,
+    // Rooms live in memory, so a public server needs a cap against someone creating them in a loop.
+    @Value("\${poker.max-rooms:1000}") private val maxRooms: Int = 1000,
 ) {
     fun create(username: String): JoinRoomResponse {
         val name = cleanName(username)
+        if (rooms.count() >= maxRooms) {
+            throw ConflictException("Too many rooms right now, try again later")
+        }
         val roomId = newId()
         val userId = newId()
         val task = Task(newId(), roomId)

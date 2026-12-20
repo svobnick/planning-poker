@@ -32,11 +32,18 @@ docker build -t planning-poker .
 docker run -p 8090:8090 planning-poker
 ```
 
-Or as a single jar (needs JDK 21+ and Node.js 22.22+ to build):
+Or download `planning-poker.jar` from [Releases](https://github.com/svobnick/planning-poker/releases)
+and run it with Java 21+:
+
+```
+java -jar planning-poker.jar
+```
+
+To build the jar yourself (needs JDK 21+ and Node.js 22.22+):
 
 ```
 ./gradlew :backend:bootJar
-java -jar backend/build/libs/backend-1.0-SNAPSHOT.jar
+java -jar backend/build/libs/planning-poker.jar
 ```
 
 Then open http://localhost:8090.
@@ -49,8 +56,9 @@ Then open http://localhost:8090.
 | `poker.leave-grace` | `PT15S` | How long a closed tab waits before the player is shown as gone |
 | `poker.room-ttl` | `PT6H` | How long an empty room is kept |
 | `poker.cleanup-interval` | `PT10M` | How often empty rooms are removed |
+| `poker.max-rooms` | `1000` | Most rooms at once, new ones are refused above it |
 
-Pass them as arguments, for example `java -jar app.jar --poker.room-ttl=PT2H`
+Pass them as arguments, for example `java -jar planning-poker.jar --poker.room-ttl=PT2H`
 or `docker run -p 8090:8090 planning-poker --poker.room-ttl=PT2H`.
 
 ## Development

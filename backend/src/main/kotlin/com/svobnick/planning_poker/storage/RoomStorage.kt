@@ -17,6 +17,8 @@ class RoomStorage {
 
     fun all(): Collection<Room> = rooms.values
 
+    fun count(): Int = rooms.size
+
     fun remove(roomId: String) {
         rooms.remove(roomId)
     }

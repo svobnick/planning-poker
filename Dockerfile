@@ -18,9 +18,12 @@ COPY backend/src backend/src
 COPY --from=frontend /app/frontend/dist frontend/dist
 RUN ./gradlew --no-daemon :backend:bootJar -PskipFrontendBuild
 
-# 3. Run it
+# 3. Run it as a regular user, not root
 FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S poker && adduser -S poker -G poker
 WORKDIR /app
-COPY --from=backend /app/backend/build/libs/backend-1.0-SNAPSHOT.jar app.jar
+COPY --from=backend /app/backend/build/libs/planning-poker.jar app.jar
+USER poker
 EXPOSE 8090
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s CMD wget -q -O /dev/null http://localhost:8090/ || exit 1
 ENTRYPOINT ["java", "-jar", "app.jar"]

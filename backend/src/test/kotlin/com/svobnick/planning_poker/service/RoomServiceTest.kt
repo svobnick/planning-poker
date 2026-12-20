@@ -63,6 +63,14 @@ class RoomServiceTest {
         }
 
         @Test
+        fun roomLimit() {
+            val limited = RoomService(RoomStorage(), events, maxRooms = 2)
+            limited.create("Alice")
+            limited.create("Bob")
+            assertThrows<ConflictException> { limited.create("Carol") }
+        }
+
+        @Test
         fun fullRoom() {
             val (roomId, _) = room("Alice")
             repeat(RoomService.MAX_PLAYERS - 1) { service.join(roomId, "p$it") }
