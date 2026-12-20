@@ -6,9 +6,9 @@
 A simple real-time planning poker for development teams. Create a room, send the link,
 and estimate tasks together. Everyone votes in secret, so nobody anchors on the first number said out loud.
 
-![Two players estimating a task in one room](docs/demo.gif)
+![Two players estimating a task in one room](docs/demo.webp)
 
-[Watch in full quality (mp4)](docs/demo.mp4)
+[Watch in full quality, 60 fps (mp4)](docs/demo.mp4)
 
 ## Features
 
