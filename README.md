@@ -1,34 +1,59 @@
-# Planning poker
+# Planning Poker
 
-Planning Poker is estimating technique designed as digital card game.
-It helps development teams set sprint goals and estimate time through collaborative planning.
-The key reason to use planning poker is to avoid the influence of the other team members.
+[![CI](https://github.com/svobnick/planning-poker/actions/workflows/ci.yml/badge.svg)](https://github.com/svobnick/planning-poker/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Note**: This project is designed to be **stateless**. All data (rooms, tasks, votes) is stored in memory and will be lost upon application restart. This is by design for simple, ephemeral sessions.
+A simple real-time planning poker for development teams. Create a room, send the link,
+and estimate tasks together. Everyone votes in secret, so nobody anchors on the first number said out loud.
 
-## Getting Started
+![Two players estimating a task in one room](docs/demo.gif)
 
-Requirements: JDK 21+ and Node.js 22.22+ (or just Docker).
+[Watch in full quality (mp4)](docs/demo.mp4)
 
-### Run with Docker
+## Features
+
+- **No sign-up.** Enter a name, create a room and share the invite link.
+- **Live room.** Players, the task description and votes update for everyone instantly over WebSocket.
+- **Secret voting.** Others see only who has voted, not what. Cards open when the last player votes,
+  or when anyone presses Stop.
+- **Results.** The average rounded up to the nearest card, time spent and who picked what.
+- **Fibonacci cards:** ½, 1, 2, 3, 5, 8, 13, 21, 34, 55.
+- **Players who leave don't block the round.** A closed tab is shown as gone after 15 seconds;
+  a page refresh doesn't count as leaving.
+- **Nothing to clean up.** Everything lives in memory, and empty rooms are removed after 6 hours.
+  A restart clears all rooms.
+
+## Run it
+
+With Docker:
 
 ```
 docker build -t planning-poker .
 docker run -p 8090:8090 planning-poker
 ```
 
-Open http://localhost:8090.
-
-### Run as a single jar
+Or as a single jar (needs JDK 21+ and Node.js 22.22+ to build):
 
 ```
 ./gradlew :backend:bootJar
 java -jar backend/build/libs/backend-1.0-SNAPSHOT.jar
 ```
 
-The jar builds the frontend with npm and serves it on port 8090 together with the API (`/api/*`) and WebSocket (`/poker`).
+Then open http://localhost:8090.
 
-### Development
+### Settings
+
+| Property | Default | Meaning |
+|---|---|---|
+| `server.port` | `8090` | HTTP port |
+| `poker.leave-grace` | `PT15S` | How long a closed tab waits before the player is shown as gone |
+| `poker.room-ttl` | `PT6H` | How long an empty room is kept |
+| `poker.cleanup-interval` | `PT10M` | How often empty rooms are removed |
+
+Pass them as arguments, for example `java -jar app.jar --poker.room-ttl=PT2H`
+or `docker run -p 8090:8090 planning-poker --poker.room-ttl=PT2H`.
+
+## Development
 
 Backend (Spring Boot 4, Kotlin) on port 8090:
 
@@ -36,22 +61,12 @@ Backend (Spring Boot 4, Kotlin) on port 8090:
 ./gradlew :backend:bootRun
 ```
 
-Frontend (React 19, Vite) on port 3000, with hot reload. It proxies `/api` and `/poker` to the backend:
+Frontend (React 19, Vite) on port 3000 with hot reload. It proxies `/api` and `/poker` to the backend:
 
 ```
 cd frontend
 npm install
 npm start
-```
-
-### Settings
-
-Players who close the tab are shown as gone after `poker.leave-grace` (15s) and no longer block the round.
-Empty rooms are removed `poker.room-ttl` (6h) after the last player left. Change them with arguments:
-
-```
-java -jar app.jar --poker.room-ttl=PT2H
-docker run -p 8090:8090 planning-poker --poker.room-ttl=PT2H
 ```
 
 Tests and lint:
@@ -60,3 +75,15 @@ Tests and lint:
 ./gradlew :backend:test
 cd frontend && npm test && npm run lint
 ```
+
+### How it works
+
+- The backend keeps rooms in memory. `RoomService` holds all room logic; every change to a room
+  runs under that room's lock, so players acting at the same moment don't lose each other's votes.
+- Changes are broadcast over STOMP (`/poker` endpoint) to `/task/{players,name,result,new}/{roomId}`.
+  The REST API lives under `/api`.
+- The frontend is bundled into the jar and served by the backend, so the app runs on one port.
+
+## License
+
+[MIT](LICENSE)

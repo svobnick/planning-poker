@@ -27,3 +27,7 @@ yarn-debug.log*
 yarn-error.log*
 # frontend build output
 */dist
+
+# Claude Code
+CLAUDE.md
+.claude/
